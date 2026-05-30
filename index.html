@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第２章 語彙学習 — Anh Trọng Dạy Gino</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Noto+Serif+JP:wght@400;700&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap');
+:root{
+  --gd:#1a3a1a;--gm:#2d5a1b;--gl:#3d7a27;--gb:#5aaa35;--gp:#e8f5e2;--gc:#f0f8ea;
+  --ag:#e8b84b;--ar:#c0392b;--ao:#e67e22;--ab:#2980b9;--apu:#8e44ad;
+  --td:#1a2a14;--tm:#3a5a2a;--wh:#fff;
+  --sh:0 4px 20px rgba(30,80,10,0.18);--shh:0 8px 32px rgba(30,80,10,0.28);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans JP','Be Vietnam Pro',sans-serif;background:var(--gd);color:var(--td);min-height:100vh;overflow-x:hidden;}
+/* Global ruby: rt nhỏ hơn base text, chữ trong ruby kế thừa font-size parent */
+ruby{display:ruby;}
+ruby rt{font-size:0.5em;line-height:1;}
+
+/* TOP BAR */
+.topbar{background:var(--gd);border-bottom:3px solid var(--gb);padding:0;display:flex;align-items:stretch;height:54px;position:fixed;top:0;left:0;right:0;z-index:100;}
+.tbl{background:var(--gm);display:flex;align-items:center;padding:0 20px;gap:16px;flex:1;}
+.tb-brand{color:#fff;font-size:14px;font-weight:700;letter-spacing:.5px;}
+.tb-brand span{color:var(--gb);}
+.tbr{display:flex;align-items:center;padding:0 20px;gap:10px;}
+.tb-stat{background:var(--gl);color:#fff;padding:5px 14px;border-radius:4px;font-size:13px;font-weight:600;border:1px solid var(--gb);}
+.tb-stat span{color:var(--ag);font-size:16px;}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:54px;bottom:44px;width:60px;background:var(--gd);border-right:2px solid var(--gl);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:4px;z-index:90;overflow-y:auto;}
+.sb-btn{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:10px;font-weight:700;color:#aaa;border:2px solid transparent;transition:all .2s;background:transparent;text-align:center;line-height:1.2;}
+.sb-btn:hover{background:var(--gl);color:#fff;border-color:var(--gb);}
+.sb-btn.active{background:var(--gb);color:#fff;border-color:#8ecc60;}
+.sb-btn.done{background:var(--gl);color:var(--ag);border-color:var(--ag);}
+
+/* MAIN */
+.main{margin-left:60px;margin-top:54px;margin-bottom:44px;min-height:calc(100vh - 98px);background:#f0f7ea;}
+
+/* MODE TABS */
+.mode-tabs{background:var(--gm);display:flex;border-bottom:3px solid var(--gb);}
+.mt{padding:13px 22px;color:rgba(255,255,255,.65);font-size:13px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-3px;transition:all .2s;letter-spacing:.5px;white-space:nowrap;}
+.mt:hover{color:#fff;background:rgba(255,255,255,.08);}
+.mt.active{color:#fff;border-bottom-color:var(--ag);background:rgba(255,255,255,.12);}
+
+/* CONTENT */
+.content{display:none;padding:22px 26px;}
+.content.active{display:block;}
+
+/* ── FLASHCARD ── */
+.fc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+.fc-pb{flex:1;height:8px;background:#c8e0b8;border-radius:4px;overflow:hidden;max-width:420px;}
+.fc-pf{height:100%;background:var(--gb);border-radius:4px;transition:width .4s ease;}
+.fc-ct{font-size:13px;color:var(--gm);font-weight:700;}
+.section-title{font-size:16px;font-weight:800;color:var(--gd);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.section-title::before{content:'';width:4px;height:20px;background:var(--gb);border-radius:2px;display:block;}
+
+/* Filter chips */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+.fc-chip{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:2px solid;transition:all .18s;}
+.fc-chip.all{border-color:var(--gm);color:var(--gm);background:#fff;}
+.fc-chip.all.active,.fc-chip.all:hover{background:var(--gm);color:#fff;}
+.fc-chip.c1{border-color:#c0392b;color:#c0392b;background:#fff;}
+.fc-chip.c1.active,.fc-chip.c1:hover{background:#c0392b;color:#fff;}
+.fc-chip.c2{border-color:#2980b9;color:#2980b9;background:#fff;}
+.fc-chip.c2.active,.fc-chip.c2:hover{background:#2980b9;color:#fff;}
+.fc-chip.c3{border-color:#8e44ad;color:#8e44ad;background:#fff;}
+.fc-chip.c3.active,.fc-chip.c3:hover{background:#8e44ad;color:#fff;}
+.fc-chip.c4{border-color:#e67e22;color:#e67e22;background:#fff;}
+.fc-chip.c4.active,.fc-chip.c4:hover{background:#e67e22;color:#fff;}
+.fc-chip.c5{border-color:#27ae60;color:#27ae60;background:#fff;}
+.fc-chip.c5.active,.fc-chip.c5:hover{background:#27ae60;color:#fff;}
+.fc-chip.weak{border-color:var(--ar);color:var(--ar);background:#fff;}
+.fc-chip.weak.active,.fc-chip.weak:hover{background:var(--ar);color:#fff;}
+
+/* Card 3D */
+.fc-scene{perspective:1200px;width:100%;max-width:680px;margin:0 auto 22px;height:310px;}
+.fc-card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1);cursor:pointer;}
+.fc-card.flipped{transform:rotateY(180deg);}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;box-shadow:var(--sh);}
+.fc-front{background:linear-gradient(145deg,#2d5a1b,#3d7a27);border:2px solid var(--gb);}
+.fc-back{background:var(--wh);transform:rotateY(180deg);border:2px solid var(--gb);}
+
+/* Front */
+.fc-hint-top{position:absolute;top:14px;right:18px;color:rgba(255,255,255,.45);font-size:11px;}
+.fc-cat-tag{background:rgba(255,255,255,.15);color:rgba(255,255,255,.85);padding:4px 12px;border-radius:12px;font-size:11px;font-weight:700;margin-bottom:14px;}
+/* ── FIX: chữ trong .fc-word phải đồng đều, kể cả katakana/hiragana/latin ── */
+.fc-word{font-size:38px;font-weight:900;color:#fff;font-family:'Noto Serif JP',serif;line-height:2.2;text-align:center;letter-spacing:.02em;}
+.fc-word ruby{font-size:inherit;font-weight:inherit;color:inherit;font-family:inherit;line-height:inherit;}
+.fc-word ruby rt{font-size:13px;color:var(--ag);font-weight:400;font-family:'Noto Sans JP',sans-serif;letter-spacing:0;}
+/* text nodes trực tiếp trong .fc-word (không phải ruby) */
+.fc-tap-hint{position:absolute;bottom:14px;color:rgba(255,255,255,.4);font-size:11px;}
+.fc-tap-hint::before{content:'↻ ';}
+
+/* Back */
+.fc-bl{width:100%;display:flex;flex-direction:column;gap:9px;}
+.fc-bjp{font-size:22px;font-weight:700;color:var(--gm);font-family:'Noto Serif JP',serif;text-align:center;line-height:2.2;}
+.fc-bjp ruby{font-size:inherit;font-weight:inherit;color:inherit;font-family:inherit;line-height:inherit;}
+.fc-bjp ruby rt{font-size:10px;color:var(--gb);font-weight:400;}
+.fc-brd{text-align:center;color:var(--gb);font-size:13px;margin-bottom:4px;}
+.fc-bvn{background:var(--gp);border-left:4px solid var(--gb);padding:10px 14px;border-radius:0 8px 8px 0;font-size:15px;font-weight:600;color:var(--gd);font-family:'Be Vietnam Pro',sans-serif;}
+.fc-bkw{background:#fff8e6;border:1.5px solid var(--ag);border-radius:8px;padding:8px 12px;font-size:12px;color:#7a5500;}
+.fc-bkw strong{color:var(--ag);font-size:10px;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:3px;}
+.fc-bex{background:#f0f7ea;border-radius:8px;padding:8px 12px;font-size:12px;color:var(--tm);line-height:1.7;}
+.fc-bex em{color:var(--gm);font-style:normal;font-weight:600;}
+
+/* NUM BOX (numbers to remember) */
+.fc-num-box{background:#fff3cd;border:2px solid var(--ag);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;color:#7a4f00;text-align:center;}
+.fc-num-box span{font-size:20px;color:var(--ar);}
+
+/* Buttons */
+.btn{padding:10px 22px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all .18s;font-family:'Be Vietnam Pro',sans-serif;letter-spacing:.3px;}
+.btn-p{background:var(--gb);color:#fff;box-shadow:0 3px 10px rgba(90,170,53,.35);}
+.btn-p:hover{background:#6dc93f;transform:translateY(-1px);}
+.btn-s{background:#fff;color:var(--gm);border:2px solid var(--gb);}
+.btn-s:hover{background:var(--gp);}
+.btn-g{background:var(--ag);color:#fff;}
+.btn-g:hover{background:#d4a835;}
+.btn-yes{background:#27ae60;color:#fff;}
+.btn-yes:hover{background:#1e8449;}
+.btn-no{background:#e74c3c;color:#fff;}
+.btn-no:hover{background:#c0392b;}
+
+.fc-nav{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;}
+.fc-know{display:flex;gap:10px;justify-content:center;margin-top:8px;}
+
+/* ── WORD LIST ── */
+.wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;}
+.wc{background:#fff;border-radius:12px;padding:15px 17px;box-shadow:0 2px 10px rgba(30,80,10,.1);border-left:5px solid var(--gb);transition:all .2s;cursor:pointer;}
+.wc:hover{transform:translateY(-2px);box-shadow:var(--shh);}
+.wc.c1{border-left-color:#c0392b;}
+.wc.c2{border-left-color:#2980b9;}
+.wc.c3{border-left-color:#8e44ad;}
+.wc.c4{border-left-color:#e67e22;}
+.wc.c5{border-left-color:#27ae60;}
+.wc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.wc-jp{font-size:19px;font-weight:700;color:var(--gd);font-family:'Noto Serif JP',serif;line-height:2.2;}
+.wc-jp ruby{font-size:inherit;font-weight:inherit;color:inherit;font-family:inherit;line-height:inherit;}
+.wc-jp ruby rt{font-size:10px;color:var(--gl);font-weight:400;}
+.wc-badge{padding:3px 8px;border-radius:10px;font-size:10px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+.b1{background:#fde;color:#c0392b;}
+.b2{background:#d6eaf8;color:#2980b9;}
+.b3{background:#e8daef;color:#8e44ad;}
+.b4{background:#fdebd0;color:#e67e22;}
+.b5{background:#d5f5e3;color:#27ae60;}
+.wc-vn{margin-top:5px;font-size:13px;font-weight:600;color:var(--gm);font-family:'Be Vietnam Pro',sans-serif;}
+.wc-kw{margin-top:5px;font-size:11px;color:#7a5500;background:#fff8e6;padding:3px 8px;border-radius:5px;display:inline-block;}
+.wc-kw::before{content:'💡 ';}
+.wc-num{margin-top:5px;font-size:12px;font-weight:700;color:#c0392b;background:#fff0f0;padding:3px 8px;border-radius:5px;display:inline-block;}
+.wc-num::before{content:'⭐ ';}
+
+/* ── QUIZ ── */
+.quiz-hdr{background:var(--gm);color:#fff;padding:14px 22px;border-radius:12px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.qi{font-size:14px;font-weight:600;}
+.qs-box{background:rgba(255,255,255,.15);padding:5px 14px;border-radius:8px;font-size:13px;font-weight:700;}
+.qs-box span{color:var(--ag);font-size:18px;}
+.q-card{background:#fff;border-radius:14px;padding:26px 30px;box-shadow:var(--sh);margin-bottom:18px;border-top:4px solid var(--gb);}
+.q-num{font-size:12px;font-weight:700;color:var(--gl);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.q-text{font-size:17px;font-weight:700;color:var(--gd);line-height:1.8;margin-bottom:4px;}
+.q-text ruby rt{font-size:10px;color:var(--gl);}
+.q-sub{font-size:13px;color:#888;margin-bottom:18px;font-family:'Be Vietnam Pro',sans-serif;}
+.q-sub .hl{color:var(--ar);font-weight:700;}
+.q-opts{display:flex;flex-direction:column;gap:9px;}
+.q-opt{padding:13px 18px;border-radius:10px;border:2px solid #dde8d5;background:#fafff8;cursor:pointer;font-size:14px;font-weight:500;transition:all .18s;display:flex;align-items:center;gap:11px;font-family:'Noto Sans JP',sans-serif;line-height:1.8;}
+.q-opt ruby rt{font-size:9px;color:var(--gl);}
+.q-opt:hover:not(.disabled){border-color:var(--gb);background:var(--gp);transform:translateX(4px);}
+.q-opt .on{width:28px;height:28px;border-radius:50%;background:var(--gm);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.q-opt.correct{background:#d5f5e3;border-color:#27ae60;}
+.q-opt.correct .on{background:#27ae60;}
+.q-opt.wrong{background:#fde8e6;border-color:#e74c3c;}
+.q-opt.wrong .on{background:#e74c3c;}
+.q-opt.disabled{cursor:default;}
+.q-fb{display:none;margin-top:14px;padding:14px 18px;border-radius:10px;font-size:13px;line-height:1.8;font-family:'Be Vietnam Pro',sans-serif;}
+.q-fb.show{display:block;}
+.q-fb.cfb{background:#d5f5e3;border-left:4px solid #27ae60;color:#1e5c30;}
+.q-fb.wfb{background:#fde8e6;border-left:4px solid #e74c3c;color:#7b1a11;}
+.q-fb ruby{font-size:inherit;}
+.q-fb ruby rt{font-size:10px;}
+/* Song ngữ giải thích */
+.ex-vn{font-family:'Be Vietnam Pro',sans-serif;font-size:13px;line-height:1.8;margin-bottom:6px;}
+.ex-jp-block{background:rgba(0,0,0,.05);border-radius:6px;padding:7px 11px;font-size:12px;line-height:1.8;color:inherit;opacity:.9;margin-top:4px;}
+.ex-jp-block ruby{font-size:inherit;}
+.ex-jp-block ruby rt{font-size:9px;}
+.ex-jp-label{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;opacity:.7;margin-bottom:2px;display:block;}
+.q-acts{display:flex;gap:10px;margin-top:14px;justify-content:flex-end;}
+.q-acts{display:none;}
+
+/* Result */
+.rs{display:none;text-align:center;padding:40px 20px;}
+.rs.show{display:block;}
+.rc{width:140px;height:140px;border-radius:50%;background:linear-gradient(145deg,var(--gm),var(--gb));display:flex;align-items:center;justify-content:center;margin:0 auto 22px;box-shadow:0 8px 32px rgba(90,170,53,.4);}
+.rp{font-size:42px;font-weight:900;color:#fff;}
+.rt{font-size:24px;font-weight:800;color:var(--gd);margin-bottom:6px;}
+.rsub{font-size:14px;color:#666;margin-bottom:24px;font-family:'Be Vietnam Pro',sans-serif;}
+.rbd{display:flex;justify-content:center;gap:18px;margin-bottom:24px;flex-wrap:wrap;}
+.rbi{background:#fff;border-radius:12px;padding:14px 22px;box-shadow:0 2px 10px rgba(0,0,0,.08);text-align:center;}
+.rbn{font-size:30px;font-weight:900;}
+.rbn.g{color:#27ae60;} .rbn.r{color:#e74c3c;}
+.rbl{font-size:12px;color:#888;margin-top:3px;font-family:'Be Vietnam Pro',sans-serif;}
+
+/* MATCHING */
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.mc-hdr{font-size:12px;font-weight:700;color:var(--gl);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.mi{padding:11px 14px;border-radius:10px;border:2px solid #dde8d5;background:#fff;cursor:pointer;font-size:13px;font-weight:600;transition:all .18s;margin-bottom:7px;min-height:50px;display:flex;align-items:center;line-height:1.4;}
+.mi ruby rt{font-size:9px;color:var(--gl);}
+.mi:hover:not(.disabled){border-color:var(--gb);background:var(--gp);}
+.mi.selected{border-color:var(--gb);background:var(--gp);box-shadow:0 0 0 3px rgba(90,170,53,.2);}
+.mi.mok{border-color:#27ae60;background:#d5f5e3;cursor:default;}
+.mi.mwrong{border-color:#e74c3c;background:#fde8e6;cursor:default;animation:shk .4s;}
+.mi.disabled{opacity:.5;cursor:default;}
+@keyframes shk{0%,100%{transform:translateX(0);}20%,60%{transform:translateX(-6px);}40%,80%{transform:translateX(6px);}}
+
+/* NUMBERS PANEL */
+.num-panel{background:#fff;border-radius:14px;padding:22px;box-shadow:var(--sh);margin-bottom:16px;}
+.num-panel-title{font-size:15px;font-weight:800;color:var(--gd);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.num-panel-title::before{content:'⭐';font-size:16px;}
+.num-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+.num-card{background:linear-gradient(135deg,#fffbee,#fff8dc);border:2px solid var(--ag);border-radius:10px;padding:14px 16px;}
+.num-card .nc-num{font-size:28px;font-weight:900;color:var(--ar);font-family:'Noto Serif JP',serif;display:block;margin-bottom:4px;}
+.num-card .nc-title{font-size:13px;font-weight:700;color:var(--gd);margin-bottom:4px;}
+.num-card .nc-title ruby rt{font-size:9px;}
+.num-card .nc-vn{font-size:12px;color:#666;font-family:'Be Vietnam Pro',sans-serif;}
+.num-card .nc-note{font-size:11px;color:#c0392b;background:#fff0f0;border-radius:4px;padding:3px 8px;margin-top:6px;display:inline-block;}
+
+/* BOTTOM BAR */
+.bottombar{position:fixed;bottom:0;left:0;right:0;height:44px;background:var(--gd);border-top:2px solid var(--gl);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100;}
+.bb-r{font-size:12px;color:rgba(255,255,255,.5);}
+
+@media(max-width:600px){
+  .sidebar{width:42px;} .main{margin-left:42px;}
+  .mt{padding:12px 12px;font-size:11px;} .fc-scene{height:280px;}
+  .q-text{font-size:15px;} .wg{grid-template-columns:1fr;} .mg{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="tbl">
+    <div class="tb-brand">第２章 <span>法律・制度・保険</span> — Anh Trọng Dạy Gino</div>
+  </div>
+  <div class="tbr">
+    <div class="tb-stat">習得 <span id="mCnt">0</span></div>
+    <div class="tb-stat">残り <span id="rCnt">30</span></div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar"></div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="mode-tabs">
+    <div class="mt active" onclick="switchMode('fc')">📇 フラッシュカード</div>
+    <div class="mt" onclick="switchMode('wl')">📋 語彙リスト</div>
+    <div class="mt" onclick="switchMode('num')">⭐ 重要数字</div>
+    <div class="mt" onclick="switchMode('quiz')">📝 クイズ</div>
+    <div class="mt" onclick="switchMode('match')">🔗 マッチング</div>
+  </div>
+
+  <!-- FLASHCARD -->
+  <div class="content active" id="mode-fc">
+    <div class="fc-head">
+      <div>
+        <div class="section-title">フラッシュカード学習</div>
+        <div style="font-size:12px;color:#666;font-family:'Be Vietnam Pro',sans-serif;">クリックして裏面を見る</div>
+      </div>
+      <div class="fc-ct" id="fcCt">1 / 30</div>
+    </div>
+    <div class="filter-bar">
+      <div class="fc-chip all active" onclick="setF('all',this)">すべて</div>
+      <div class="fc-chip c1" onclick="setF('c1',this)">労働基準法</div>
+      <div class="fc-chip c2" onclick="setF('c2',this)">保険</div>
+      <div class="fc-chip c3" onclick="setF('c3',this)">建設業法</div>
+      <div class="fc-chip c4" onclick="setF('c4',this)">環境・廃棄物</div>
+      <div class="fc-chip c5" onclick="setF('c5',this)">パワハラ</div>
+      <div class="fc-chip weak" onclick="setF('weak',this)">⚡ 苦手だけ</div>
+    </div>
+    <div class="fc-pb" style="max-width:100%;margin-bottom:14px;"><div class="fc-pf" id="fcPF" style="width:3%;"></div></div>
+    <div class="fc-scene">
+      <div class="fc-card" id="fcCard" onclick="flipCard()">
+        <div class="fc-face fc-front">
+          <div class="fc-hint-top">タップで反転</div>
+          <div class="fc-cat-tag" id="fcTag">労働基準法</div>
+          <div class="fc-word" id="fcWord"></div>
+          <div class="fc-tap-hint">裏面を見る</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-bl" id="fcBack"></div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button class="btn btn-s" onclick="prevC()">◀ 前へ</button>
+      <button class="btn btn-s" onclick="shuffle()">🔀 シャッフル</button>
+      <button class="btn btn-p" onclick="nextC()">次へ ▶</button>
+    </div>
+    <div class="fc-know" id="fcKnow" style="display:none;">
+      <button class="btn btn-no" onclick="mark(false)">😓 まだ覚えていない</button>
+      <button class="btn btn-yes" onclick="mark(true)">✅ 覚えた！</button>
+    </div>
+  </div>
+
+  <!-- WORD LIST -->
+  <div class="content" id="mode-wl">
+    <div class="section-title">語彙リスト一覧</div>
+    <div class="filter-bar">
+      <div class="fc-chip all active" onclick="setWL('all',this)">すべて (30)</div>
+      <div class="fc-chip c1" onclick="setWL('c1',this)">労基法 (10)</div>
+      <div class="fc-chip c2" onclick="setWL('c2',this)">保険 (6)</div>
+      <div class="fc-chip c3" onclick="setWL('c3',this)">建設業法 (5)</div>
+      <div class="fc-chip c4" onclick="setWL('c4',this)">環境法 (6)</div>
+      <div class="fc-chip c5" onclick="setWL('c5',this)">パワハラ (3)</div>
+    </div>
+    <div class="wg" id="wordGrid"></div>
+  </div>
+
+  <!-- NUMBERS -->
+  <div class="content" id="mode-num">
+    <div class="num-panel">
+      <div class="num-panel-title">重要数字まとめ — Các con số quan trọng HAY RA THI</div>
+      <div class="num-grid" id="numGrid"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="content" id="mode-quiz">
+    <div id="quizMain">
+      <div class="quiz-hdr">
+        <div><div style="font-size:11px;opacity:.7;letter-spacing:1px;text-transform:uppercase;">クイズモード</div>
+        <div class="qi" id="qInfo">問題 1 / 12</div></div>
+        <div class="qs-box">正解 <span id="qScore">0</span> / <span id="qTot">0</span></div>
+      </div>
+      <div class="q-card">
+        <div class="q-num" id="qNum">問題 1</div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-sub" id="qSub"></div>
+        <div class="q-opts" id="qOpts"></div>
+        <div class="q-fb" id="qFb"></div>
+        <div class="q-acts" id="qActs" style="display:none;">
+          <button class="btn btn-p" onclick="nextQ()">次の問題 ▶</button>
+        </div>
+      </div>
+    </div>
+    <div class="rs" id="rs">
+      <div class="rc"><div class="rp" id="rPct">0%</div></div>
+      <div class="rt" id="rTitle"></div>
+      <div class="rsub" id="rSub"></div>
+      <div class="rbd">
+        <div class="rbi"><div class="rbn g" id="rC">0</div><div class="rbl">✅ 正解</div></div>
+        <div class="rbi"><div class="rbn r" id="rW">0</div><div class="rbl">❌ 不正解</div></div>
+        <div class="rbi"><div class="rbn" id="rT" style="color:var(--gm);">0</div><div class="rbl">📝 合計</div></div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-p" onclick="startQuiz()">🔄 もう一度</button>
+        <button class="btn btn-s" onclick="switchMode('fc')">📇 フラッシュカードへ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCHING -->
+  <div class="content" id="mode-match">
+    <div class="section-title">マッチング — Nối từ</div>
+    <div style="font-size:12px;color:#666;margin-bottom:14px;font-family:'Be Vietnam Pro',sans-serif;">日本語とベトナム語の意味を選んでつなごう！</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+      <div style="font-size:14px;font-weight:700;color:var(--gm);">✅ <span id="mScore">0</span> / <span id="mTot">8</span> 完成</div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-s" onclick="resetM()">🔄 リセット</button>
+        <button class="btn btn-p" onclick="newRound()">🆕 新しい問題</button>
+      </div>
+    </div>
+    <div class="mg"><div><div class="mc-hdr">🇯🇵 日本語</div><div id="mJP"></div></div>
+    <div><div class="mc-hdr">🇻🇳 Tiếng Việt</div><div id="mVN"></div></div></div>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottombar">
+  <div></div>
+  <div class="bb-r">第２章 日本の法律と制度</div>
+</div>
+
+<script>
+// ══════ VOCAB DATA ══════
+const V = [
+  // c1 = 労働基準法
+  {id:1,cat:'c1',badge:'労働基準法',bc:'b1',
+   jp:'労働基準法',rd:'ろうどうきじゅんほう',html:'<ruby>労働基準法<rt>ろうどうきじゅんほう</rt></ruby>',
+   vn:'Luật tiêu chuẩn lao động',
+   kw:'働く人を守る最低基準の法律 / Luật bảo vệ người lao động',
+   kw2:'最低条件を定める',ex:'<em>例:</em> <ruby>労働基準法<rt>ろうどうきじゅんほう</rt></ruby>は<ruby>労働者<rt>ろうどうしゃ</rt></ruby>を<ruby>保護<rt>ほご</rt></ruby>する。'},
+
+  {id:2,cat:'c1',badge:'労働基準法',bc:'b1',
+   jp:'法定労働時間',rd:'ほうていろうどうじかん',html:'<ruby>法定労働時間<rt>ほうていろうどうじかん</rt></ruby>',
+   vn:'Giờ lao động theo luật định',
+   kw:'⭐ 週40時間・1日8時間が上限！',
+   kw2:'週40h / 1日8h',ex:'<em>重要：</em><span style="color:#c0392b;font-weight:700;">週40時間・1日8時間</span>が<ruby>上限<rt>じょうげん</rt></ruby>。'},
+
+  {id:3,cat:'c1',badge:'労働基準法',bc:'b1',
+   jp:'休憩時間',rd:'きゅうけいじかん',html:'<ruby>休憩時間<rt>きゅうけいじかん</rt></ruby>',
+   vn:'Thời gian nghỉ giải lao',
+   kw:'⭐ 6時間超→45分以上 / 8時間超→1時間以上',
+   kw2:'6h超→45分 / 8h超→1時間',ex:'6<ruby>時間<rt>じかん</rt></ruby>を<ruby>超<rt>こ</rt></ruby>えたら45<ruby>分以上<rt>ふんいじょう</rt></ruby><ruby>必須<rt>ひっす</rt></ruby>。'},
+
+  {id:4,cat:'c1',badge:'労働基準法',bc:'b1',
+   jp:'年次有給休暇',rd:'ねんじゆうきゅうきゅうか',html:'<ruby>年次有給休暇<rt>ねんじゆうきゅうきゅうか</rt></ruby>',
+   vn:'Nghỉ phép hằng năm có lương',
+   kw:'⭐ 6か月継続+8割出勤 → 10日付与',
+   kw2:'6ヶ月勤務・出勤率8割→10日',ex:'<ruby>継続<rt>けいぞく</rt></ruby>6か<ruby>月<rt>げつ</rt></ruby>・<ruby>出勤率<rt>しゅっきんりつ</rt></ruby>8<ruby>割<rt>わり</rt></ruby>で10<ruby>日付与<rt>にちふよ</rt></ruby>。'},
+
+  {id:5,cat:'c1',badge:'労働基準法',bc:'b1',
+   jp:'解雇予告',rd:'かいこよこく',html:'<ruby>解雇予告<rt>かいこよこく</rt></ruby>',
+   vn:'Thông báo sa thải trước',
+   kw:'⭐ 30日前に予告 / または30日分の賃金を支払う',
+   kw2:'30日前！',ex:'<ruby>解雇<rt>かいこ</rt></ruby>するには<span style="color:#c0392b;font-weight:700;">30日前</span>に<ruby>予告<rt>よこく</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>。'},
+
+  {id:6,cat:'c1',badge:'労働基準法',bc:'b1',
+   jp:'時間外労働',rd:'じかんがいろうどう',html:'<ruby>時間外労働<rt>じかんがいろうどう</rt></ruby>',
+   vn:'Làm thêm giờ — tăng ca',
+   kw:'⭐ 上限：月45時間・年360時間',
+   kw2:'月45h・年360h',ex:'<ruby>上限<rt>じょうげん</rt></ruby>は<ruby>月<rt>つき</rt></ruby><span style="color:#c0392b;font-weight:700;">45<ruby>時間<rt>じかん</rt></ruby></span>・<ruby>年<rt>ねん</rt></ruby><span style="color:#c0392b;font-weight:700;">360<ruby>時間<rt>じかん</rt></ruby></span>。'},
+
+  {id:7,cat:'c1',badge:'労働基準法',bc:'b1',
+   jp:'賃金支払いの5原則',rd:'ちんぎんしはらいのごげんそく',html:'<ruby>賃金支払<rt>ちんぎんしはらい</rt></ruby>いの5原則',
+   vn:'5 nguyên tắc trả lương',
+   kw:'通貨・直接・全額・毎月・一定期日',
+   kw2:'通貨/直接/全額/毎月/一定期日',ex:'<ruby>賃金<rt>ちんぎん</rt></ruby>は<ruby>現金<rt>げんきん</rt></ruby>で<ruby>直接<rt>ちょくせつ</rt></ruby><ruby>本人<rt>ほんにん</rt></ruby>に<ruby>払<rt>はら</rt></ruby>う。'},
+
+  {id:8,cat:'c1',badge:'労働基準法',bc:'b1',
+   jp:'36協定',rd:'さぶろくきょうてい',html:'36<ruby>協定<rt>きょうてい</rt></ruby>',
+   vn:'Thỏa thuận 36 — cho phép làm thêm giờ',
+   kw:'労使間で締結・届出が必要 / Thỏa thuận lao động-chủ cần ký kết và thông báo',
+   kw2:'36協定なしでは残業禁止！',ex:'36<ruby>協定<rt>きょうてい</rt></ruby>なしで<ruby>残業<rt>ざんぎょう</rt></ruby>させると<ruby>違法<rt>いほう</rt></ruby>。'},
+
+  {id:9,cat:'c1',badge:'労働基準法',bc:'b1',
+   jp:'割増賃金',rd:'わりましちんぎん',html:'<ruby>割増賃金<rt>わりましちんぎん</rt></ruby>',
+   vn:'Tiền lương tăng thêm khi làm thêm giờ',
+   kw:'残業25%↑・休日35%↑・深夜(深夜22時〜5時)25%↑',
+   kw2:'残業25% / 休日35% / 深夜25%',ex:'<ruby>残業<rt>ざんぎょう</rt></ruby>は<ruby>通常<rt>つうじょう</rt></ruby>の25%<ruby>以上<rt>いじょう</rt></ruby><ruby>増<rt>ぞう</rt></ruby>。'},
+
+  {id:10,cat:'c1',badge:'労働基準法',bc:'b1',
+   jp:'強制労働の禁止',rd:'きょうせいろうどうのきんし',html:'<ruby>強制労働<rt>きょうせいろうどう</rt></ruby>の<ruby>禁止<rt>きんし</rt></ruby>',
+   vn:'Cấm lao động cưỡng bức',
+   kw:'暴行・脅迫などで意思に反して働かせることは禁止',
+   kw2:'暴行・脅迫で働かせるのは犯罪',ex:'<ruby>暴行<rt>ぼうこう</rt></ruby>・<ruby>脅迫<rt>きょうはく</rt></ruby>で<ruby>働<rt>はたら</rt></ruby>かせてはならない。'},
+
+  // c2 = 保険
+  {id:11,cat:'c2',badge:'労災保険',bc:'b2',
+   jp:'労災保険',rd:'ろうさいほけん',html:'<ruby>労災保険<rt>ろうさいほけん</rt></ruby>',
+   vn:'Bảo hiểm tai nạn lao động',
+   kw:'⭐ 保険料は全額会社が負担！労働者負担なし',
+   kw2:'全額会社負担！労働者は払わない',ex:'<ruby>保険料<rt>ほけんりょう</rt></ruby>は<ruby>全額<rt>ぜんがく</rt></ruby><ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>負担<rt>ふたん</rt></ruby>する。'},
+
+  {id:12,cat:'c2',badge:'労災保険',bc:'b2',
+   jp:'業務災害',rd:'ぎょうむさいがい',html:'<ruby>業務災害<rt>ぎょうむさいがい</rt></ruby>',
+   vn:'Tai nạn trong công việc — xảy ra trong giờ làm',
+   kw:'仕事中のケガや病気。労災保険の補償対象',
+   kw2:'仕事中→業務災害',ex:'<ruby>仕事中<rt>しごとちゅう</rt></ruby>のケガは<ruby>業務災害<rt>ぎょうむさいがい</rt></ruby>になる。'},
+
+  {id:13,cat:'c2',badge:'労災保険',bc:'b2',
+   jp:'通勤災害',rd:'つうきんさいがい',html:'<ruby>通勤災害<rt>つうきんさいがい</rt></ruby>',
+   vn:'Tai nạn trên đường đi làm',
+   kw:'合理的な経路・方法での通勤中の事故が対象',
+   kw2:'家⇔職場の合理的経路でのみ適用',ex:'<ruby>通勤途中<rt>つうきんとちゅう</rt></ruby>の<ruby>事故<rt>じこ</rt></ruby>も<ruby>補償<rt>ほしょう</rt></ruby>される。'},
+
+  {id:14,cat:'c2',badge:'労災保険',bc:'b2',
+   jp:'労災かくし',rd:'ろうさいかくし',html:'<ruby>労災<rt>ろうさい</rt></ruby>かくし',
+   vn:'Che giấu tai nạn lao động — là TỘI PHẠM',
+   kw:'⚠️ 労働者死傷病報告を提出しないこと→犯罪！協力してはダメ',
+   kw2:'犯罪！絶対に協力しない',ex:'<ruby>労災<rt>ろうさい</rt></ruby>かくしは<ruby>犯罪<rt>はんざい</rt></ruby>。<ruby>協力<rt>きょうりょく</rt></ruby>してはいけない。'},
+
+  {id:15,cat:'c2',badge:'雇用保険',bc:'b2',
+   jp:'雇用保険',rd:'こようほけん',html:'<ruby>雇用保険<rt>こようほけん</rt></ruby>',
+   vn:'Bảo hiểm việc làm (thất nghiệp)',
+   kw:'失業したときに生活を守る保険。特定技能でも受給可能',
+   kw2:'失業→雇用保険で生活保護。外国人も受給可',ex:'<ruby>失業<rt>しつぎょう</rt></ruby>しても<ruby>日本人<rt>にほんじん</rt></ruby>と<ruby>同様<rt>どうよう</rt></ruby>に<ruby>受給<rt>じゅきゅう</rt></ruby>できる。'},
+
+  {id:16,cat:'c2',badge:'健康保険',bc:'b2',
+   jp:'社会保険',rd:'しゃかいほけん',html:'<ruby>社会保険<rt>しゃかいほけん</rt></ruby>',
+   vn:'Bảo hiểm xã hội (bao gồm y tế + hưu trí + TNLĐ + BHTN)',
+   kw:'健康保険+厚生年金+労災保険+雇用保険',
+   kw2:'健康・年金・労災・雇用の4つ',ex:'<ruby>日本<rt>にほん</rt></ruby>では4<ruby>種類<rt>しゅるい</rt></ruby>の<ruby>社会保険<rt>しゃかいほけん</rt></ruby>がある。'},
+
+  // c3 = 建設業法
+  {id:17,cat:'c3',badge:'建設業法',bc:'b3',
+   jp:'建設業法',rd:'けんせつぎょうほう',html:'<ruby>建設業法<rt>けんせつぎょうほう</rt></ruby>',
+   vn:'Luật xây dựng',
+   kw:'建設業の資質向上・請負契約の適正化・適正な施工の確保など5目的',
+   kw2:'5つの目的あり',ex:'<ruby>建設業法<rt>けんせつぎょうほう</rt></ruby>は<ruby>建設業<rt>けんせつぎょう</rt></ruby>を<ruby>規制<rt>きせい</rt></ruby>する<ruby>法律<rt>ほうりつ</rt></ruby>。'},
+
+  {id:18,cat:'c3',badge:'建設業法',bc:'b3',
+   jp:'建設リサイクル法',rd:'けんせつリサイクルほう',html:'<ruby>建設<rt>けんせつ</rt></ruby>リサイクル法',
+   vn:'Luật tái chế xây dựng',
+   kw:'廃材の再資源化を促進。現場廃棄物を分別・保管する義務',
+   kw2:'廃材→分別→再資源化',ex:'<ruby>廃材<rt>はいざい</rt></ruby>は<ruby>分別<rt>ぶんべつ</rt></ruby>して<ruby>再資源化<rt>さいしげんか</rt></ruby>する。'},
+
+  {id:19,cat:'c3',badge:'建設業法',bc:'b3',
+   jp:'廃棄物処理法',rd:'はいきぶつしょりほう',html:'<ruby>廃棄物処理法<rt>はいきぶつしょりほう</rt></ruby>',
+   vn:'Luật xử lý chất thải',
+   kw:'元請け業者がマニフェストを作成して廃棄物を管理',
+   kw2:'マニフェスト（管理票）が必要',ex:'<ruby>元請<rt>もとう</rt></ruby>け<ruby>業者<rt>ぎょうしゃ</rt></ruby>がマニフェストを<ruby>作成<rt>さくせい</rt></ruby>する。'},
+
+  {id:20,cat:'c3',badge:'建設業法',bc:'b3',
+   jp:'再資源化',rd:'さいしげんか',html:'<ruby>再資源化<rt>さいしげんか</rt></ruby>',
+   vn:'Tái chế — biến phế thải thành tài nguyên lại',
+   kw:'建設リサイクル法の目的のひとつ。廃材を資源として活用',
+   kw2:'= リサイクル。廃材→資源',ex:'<ruby>廃材<rt>はいざい</rt></ruby>を<ruby>再資源化<rt>さいしげんか</rt></ruby>することで<ruby>環境<rt>かんきょう</rt></ruby>を<ruby>守<rt>まも</rt></ruby>る。'},
+
+  {id:21,cat:'c3',badge:'建設業法',bc:'b3',
+   jp:'職業能力開発促進法',rd:'しょくぎょうのうりょくかいはつそくしんほう',html:'<ruby>職業能力開発促進法<rt>しょくぎょうのうりょくかいはつそくしんほう</rt></ruby>',
+   vn:'Luật thúc đẩy phát triển năng lực nghề nghiệp',
+   kw:'技能検定合格→「技能士」と名乗ることができる',
+   kw2:'合格→「技能士」の称号！',ex:'<ruby>技能検定<rt>ぎのうけんてい</rt></ruby>に<ruby>合格<rt>ごうかく</rt></ruby>すると「<ruby>技能士<rt>ぎのうし</rt></ruby>」になれる。'},
+
+  // c4 = 環境法
+  {id:22,cat:'c4',badge:'環境法',bc:'b4',
+   jp:'大気汚染防止法',rd:'たいきおせんぼうしほう',html:'<ruby>大気汚染防止法<rt>たいきおせんぼうしほう</rt></ruby>',
+   vn:'Luật phòng chống ô nhiễm không khí',
+   kw:'⭐ アスベスト解体→作業開始14日前までに都道府県知事へ届出！',
+   kw2:'アスベスト解体→14日前に届出',ex:'アスベスト<ruby>解体<rt>かいたい</rt></ruby>は<span style="color:#c0392b;font-weight:700;">14<ruby>日前<rt>にちまえ</rt></ruby></span>に<ruby>届出<rt>とどけで</rt></ruby>。'},
+
+  {id:23,cat:'c4',badge:'環境法',bc:'b4',
+   jp:'騒音規制法',rd:'そうおんきせいほう',html:'<ruby>騒音規制法<rt>そうおんきせいほう</rt></ruby>',
+   vn:'Luật quản lý tiếng ồn',
+   kw:'対策：低騒音型機械の選択・防音施設の設置',
+   kw2:'低騒音型機械+防音施設が対策',ex:'<ruby>低騒音型<rt>ていそうおんがた</rt></ruby><ruby>機械<rt>きかい</rt></ruby>を<ruby>選<rt>えら</rt></ruby>び、<ruby>防音施設<rt>ぼうおんしせつ</rt></ruby>を<ruby>設置<rt>せっち</rt></ruby>する。'},
+
+  {id:24,cat:'c4',badge:'環境法',bc:'b4',
+   jp:'水質汚濁防止法',rd:'すいしつおだくぼうしほう',html:'<ruby>水質汚濁防止法<rt>すいしつおだくぼうしほう</rt></ruby>',
+   vn:'Luật phòng chống ô nhiễm nước',
+   kw:'コンクリートの水は高アルカリ→中和処理が必要',
+   kw2:'コンクリート水→高アルカリ→中和必須',ex:'<ruby>コンクリート<rt>こんくりーと</rt></ruby>を<ruby>伝<rt>つた</rt></ruby>わった<ruby>水<rt>みず</rt></ruby>は<ruby>中和<rt>ちゅうわ</rt></ruby><ruby>処理<rt>しょり</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>。'},
+
+  {id:25,cat:'c4',badge:'環境法',bc:'b4',
+   jp:'消防法',rd:'しょうぼうほう',html:'<ruby>消防法<rt>しょうぼうほう</rt></ruby>',
+   vn:'Luật phòng cháy chữa cháy',
+   kw:'火災から国民の生命・財産を保護するための法律',
+   kw2:'火災→生命・財産を守る',ex:'<ruby>消防法<rt>しょうぼうほう</rt></ruby>は<ruby>火災<rt>かさい</rt></ruby>から<ruby>守<rt>まも</rt></ruby>るための<ruby>法律<rt>ほうりつ</rt></ruby>。'},
+
+  {id:26,cat:'c4',badge:'環境法',bc:'b4',
+   jp:'航空法（ドローン）',rd:'こうくうほう（どろーん）',html:'<ruby>航空法<rt>こうくうほう</rt></ruby>（ドローン）',
+   vn:'Luật hàng không — Máy bay không người lái',
+   kw:'⭐ 100g以上のドローン→登録義務！飲酒・夜間・目視外飛行禁止',
+   kw2:'100g以上→登録必要！',ex:'ドローン<ruby>重量<rt>じゅうりょう</rt></ruby><span style="color:#c0392b;font-weight:700;">100g<ruby>以上<rt>いじょう</rt></ruby></span>は<ruby>登録<rt>とうろく</rt></ruby><ruby>義務<rt>ぎむ</rt></ruby>。'},
+
+  {id:27,cat:'c4',badge:'環境法',bc:'b4',
+   jp:'マニフェスト',rd:'まにふぇすと',html:'マニフェスト',
+   vn:'Phiếu quản lý chất thải (Manifest)',
+   kw:'元請け業者が廃棄物の流れを記録・管理するための帳票',
+   kw2:'廃棄物追跡のための管理票',ex:'<ruby>元請<rt>もとう</rt></ruby>け<ruby>業者<rt>ぎょうしゃ</rt></ruby>がマニフェストで<ruby>廃棄物<rt>はいきぶつ</rt></ruby>を<ruby>管理<rt>かんり</rt></ruby>する。'},
+
+  // c5 = パワハラ
+  {id:28,cat:'c5',badge:'パワハラ',bc:'b5',
+   jp:'パワー・ハラスメント',rd:'パワーハラスメント',html:'パワー・ハラスメント（パワハラ）',
+   vn:'Quấy rối bằng quyền lực — Power Harassment',
+   kw:'職場内の優位性を利用して精神・肉体に苦痛を与える行為',
+   kw2:'優位性の利用+苦痛を与える=パワハラ',ex:'<ruby>上司<rt>じょうし</rt></ruby>が<ruby>部下<rt>ぶか</rt></ruby>に<ruby>暴言<rt>ぼうげん</rt></ruby>を<ruby>吐<rt>は</rt></ruby>くことはパワハラ。'},
+
+  {id:29,cat:'c5',badge:'パワハラ',bc:'b5',
+   jp:'パワハラ防止法',rd:'パワハラぼうしほう',html:'パワハラ<ruby>防止法<rt>ぼうしほう</rt></ruby>',
+   vn:'Luật phòng chống パワハラ',
+   kw:'正式名称：労働施策総合推進法。企業に防止措置を義務付け',
+   kw2:'正式名称=労働施策総合推進法',ex:'<ruby>会社<rt>かいしゃ</rt></ruby>はパワハラ<ruby>防止措置<rt>ぼうしそち</rt></ruby>を<ruby>講<rt>こう</rt></ruby>じる<ruby>義務<rt>ぎむ</rt></ruby>がある。'},
+
+  {id:30,cat:'c5',badge:'パワハラ',bc:'b5',
+   jp:'機会均等の原則',rd:'きかいきんとうのげんそく',html:'<ruby>機会均等<rt>きかいきんとう</rt></ruby>の<ruby>原則<rt>げんそく</rt></ruby>',
+   vn:'Nguyên tắc bình đẳng về cơ hội',
+   kw:'国籍・信条・社会的身分による差別禁止（労働基準法第3条）',
+   kw2:'国籍・信条・社会的身分での差別禁止',ex:'<ruby>国籍<rt>こくせき</rt></ruby>を<ruby>理由<rt>りゆう</rt></ruby>とした<ruby>差別<rt>さべつ</rt></ruby>は<ruby>違法<rt>いほう</rt></ruby>。'},
+];
+
+// ══════ NUMBERS DATA ══════
+const NUMS = [
+  {num:'週40時間・1日8時間',title:'法定労働時間',rv:'ほうていろうどうじかん',vn:'Giờ lao động tối đa theo luật',note:'これを超えるには36協定が必要'},
+  {num:'6時間超→45分以上',title:'休憩時間（6時間超）',rv:'きゅうけいじかん',vn:'Nghỉ giải lao khi làm trên 6 giờ',note:'超える＝ちょうど6時間は対象外'},
+  {num:'8時間超→1時間以上',title:'休憩時間（8時間超）',rv:'きゅうけいじかん',vn:'Nghỉ giải lao khi làm trên 8 giờ',note:'8時間ちょうどは対象外'},
+  {num:'6か月・8割出勤→10日',title:'年次有給休暇',rv:'ねんじゆうきゅうきゅうか',vn:'Nghỉ phép có lương: 6 tháng + 80% đi làm → 10 ngày',note:'6ヶ月継続勤務が条件'},
+  {num:'30日前',title:'解雇予告',rv:'かいこよこく',vn:'Phải thông báo sa thải trước 30 ngày',note:'または30日分の賃金を支払う'},
+  {num:'月45時間・年360時間',title:'時間外労働の上限',rv:'じかんがいろうどうのじょうげん',vn:'Giới hạn tăng ca: 45h/tháng, 360h/năm',note:'これを超えるには特別条項付き36協定が必要'},
+  {num:'残業25%・休日35%・深夜25%',title:'割増賃金',rv:'わりましちんぎん',vn:'Lương tăng ca: OT +25% / Ngày nghỉ +35% / Đêm (22-5h) +25%',note:'深夜残業は25%＋25%＝50%増'},
+  {num:'全額（0円）',title:'労災保険料の労働者負担',rv:'ろうさいほけんりょう',vn:'Bảo hiểm TNLĐ: người lao động không phải trả 1 đồng',note:'全額会社負担！超重要'},
+  {num:'14日前',title:'アスベスト解体の届出',rv:'あすべすとかいたいのとどけで',vn:'Phá dỡ có amiăng: thông báo trước 14 ngày',note:'都道府県知事へ届出が必要'},
+  {num:'100g以上',title:'ドローン登録義務',rv:'どろーんとうろくぎむ',vn:'Drone từ 100g trở lên phải đăng ký bắt buộc',note:'飲酒・夜間・目視外は禁止'},
+];
+
+// ══════ QUIZ DATA ══════
+// q/opts = có ruby furigana đầy đủ, render bằng innerHTML
+const QS = [
+  {q:'<ruby>法定労働時間<rt>ほうていろうどうじかん</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。',
+   qv:'Giờ lao động theo luật định đúng là gì?',
+   c:2,opts:[
+     '<ruby>週<rt>しゅう</rt></ruby>35<ruby>時間<rt>じかん</rt></ruby>・1<ruby>日<rt>にち</rt></ruby>7<ruby>時間<rt>じかん</rt></ruby>',
+     '<ruby>週<rt>しゅう</rt></ruby>48<ruby>時間<rt>じかん</rt></ruby>・1<ruby>日<rt>にち</rt></ruby>10<ruby>時間<rt>じかん</rt></ruby>',
+     '<ruby>週<rt>しゅう</rt></ruby>40<ruby>時間<rt>じかん</rt></ruby>・1<ruby>日<rt>にち</rt></ruby>8<ruby>時間<rt>じかん</rt></ruby>',
+     '<ruby>週<rt>しゅう</rt></ruby>44<ruby>時間<rt>じかん</rt></ruby>・1<ruby>日<rt>にち</rt></ruby>9<ruby>時間<rt>じかん</rt></ruby>'],
+   exvn:'Giờ lao động theo luật định là <b>40 giờ/tuần và 8 giờ/ngày</b>. Nếu vượt quá thì cần có Thỏa thuận 36 (36協定).',
+   exjp:'<ruby>法定労働時間<rt>ほうていろうどうじかん</rt></ruby>は<b><ruby>週<rt>しゅう</rt></ruby>40<ruby>時間<rt>じかん</rt></ruby>・1<ruby>日<rt>にち</rt></ruby>8<ruby>時間<rt>じかん</rt></ruby></b>です。これを<ruby>超<rt>こ</rt></ruby>える<ruby>場合<rt>ばあい</rt></ruby>は36<ruby>協定<rt>きょうてい</rt></ruby>の<ruby>締結<rt>ていけつ</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。'},
+
+  {q:'<ruby>労働時間<rt>ろうどうじかん</rt></ruby>が8<ruby>時間<rt>じかん</rt></ruby>を<ruby>超<rt>こ</rt></ruby>える<ruby>場合<rt>ばあい</rt></ruby>、<ruby>休憩時間<rt>きゅうけいじかん</rt></ruby>は<ruby>何分以上<rt>なんぷんいじょう</rt></ruby><ruby>必要<rt>ひつよう</rt></ruby>ですか。',
+   qv:'Khi thời gian làm việc vượt quá 8 giờ, cần nghỉ giải lao bao nhiêu phút trở lên?',
+   c:1,opts:[
+     '30<ruby>分以上<rt>ぷんいじょう</rt></ruby>',
+     '1<ruby>時間<rt>じかん</rt></ruby>（60<ruby>分<rt>ぷん</rt></ruby>）<ruby>以上<rt>いじょう</rt></ruby>',
+     '45<ruby>分以上<rt>ふんいじょう</rt></ruby>',
+     '2<ruby>時間以上<rt>じかんいじょう</rt></ruby>'],
+   exvn:'Khi làm trên 6 giờ → nghỉ <b>45 phút trở lên</b>. Khi làm trên 8 giờ → nghỉ <b>1 giờ trở lên</b>. Chú ý: "超える" nghĩa là không tính đúng bằng.',
+   exjp:'<ruby>労働時間<rt>ろうどうじかん</rt></ruby>が6<ruby>時間<rt>じかん</rt></ruby><ruby>超<rt>こ</rt></ruby>えで<b>45<ruby>分以上<rt>ふんいじょう</rt></ruby></b>、8<ruby>時間<rt>じかん</rt></ruby><ruby>超<rt>こ</rt></ruby>えで<b>1<ruby>時間以上<rt>じかんいじょう</rt></ruby></b>の<ruby>休憩<rt>きゅうけい</rt></ruby>を<ruby>与<rt>あた</rt></ruby>えなければなりません。'},
+
+  {q:'<ruby>年次有給休暇<rt>ねんじゆうきゅうきゅうか</rt></ruby>を10<ruby>日<rt>にち</rt></ruby>もらうための<ruby>条件<rt>じょうけん</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。',
+   qv:'Điều kiện để được 10 ngày nghỉ phép có lương là gì?',
+   c:0,opts:[
+     '<ruby>継続勤務<rt>けいぞくきんむ</rt></ruby>6か<ruby>月<rt>げつ</rt></ruby>・<ruby>出勤率<rt>しゅっきんりつ</rt></ruby>8<ruby>割以上<rt>わりいじょう</rt></ruby>',
+     '<ruby>継続勤務<rt>けいぞくきんむ</rt></ruby>1<ruby>年<rt>ねん</rt></ruby>・<ruby>出勤率<rt>しゅっきんりつ</rt></ruby>7<ruby>割以上<rt>わりいじょう</rt></ruby>',
+     '<ruby>継続勤務<rt>けいぞくきんむ</rt></ruby>3か<ruby>月<rt>げつ</rt></ruby>・<ruby>出勤率<rt>しゅっきんりつ</rt></ruby>9<ruby>割以上<rt>わりいじょう</rt></ruby>',
+     '<ruby>継続勤務<rt>けいぞくきんむ</rt></ruby>2<ruby>年<rt>ねん</rt></ruby>・<ruby>出勤率<rt>しゅっきんりつ</rt></ruby>8<ruby>割以上<rt>わりいじょう</rt></ruby>'],
+   exvn:'Phải thỏa mãn <b>cả hai điều kiện</b>: làm liên tục 6 tháng VÀ tỷ lệ đi làm 80% trở lên → được <b>10 ngày nghỉ phép</b>.',
+   exjp:'<ruby>継続勤務<rt>けいぞくきんむ</rt></ruby>6か<ruby>月<rt>げつ</rt></ruby>と<ruby>出勤率<rt>しゅっきんりつ</rt></ruby>8<ruby>割以上<rt>わりいじょう</rt></ruby>の<ruby>両方<rt>りょうほう</rt></ruby>を<ruby>満<rt>み</rt></ruby>たすと<b>10<ruby>日<rt>にち</rt></ruby></b>の<ruby>年次有給休暇<rt>ねんじゆうきゅうきゅうか</rt></ruby>が<ruby>付与<rt>ふよ</rt></ruby>されます。'},
+
+  {q:'<ruby>解雇予告<rt>かいこよこく</rt></ruby>は<ruby>何日前<rt>なんにちまえ</rt></ruby>に<ruby>行<rt>おこな</rt></ruby>う<ruby>必要<rt>ひつよう</rt></ruby>がありますか。',
+   qv:'Cần thông báo sa thải trước bao nhiêu ngày?',
+   c:3,opts:[
+     '7<ruby>日前<rt>にちまえ</rt></ruby>',
+     '14<ruby>日前<rt>にちまえ</rt></ruby>',
+     '20<ruby>日前<rt>にちまえ</rt></ruby>',
+     '30<ruby>日前<rt>にちまえ</rt></ruby>'],
+   exvn:'Phải thông báo sa thải trước <b>30 ngày</b>. Nếu không thông báo trước thì phải trả <b>tiền lương 30 ngày</b> thay thế.',
+   exjp:'<ruby>解雇<rt>かいこ</rt></ruby>するには<b>30<ruby>日前<rt>にちまえ</rt></ruby></b>に<ruby>予告<rt>よこく</rt></ruby>するか、30<ruby>日分<rt>にちぶん</rt></ruby>の<ruby>賃金<rt>ちんぎん</rt></ruby>を<ruby>支払<rt>しはら</rt></ruby>う<ruby>必要<rt>ひつよう</rt></ruby>があります。'},
+
+  {q:'<ruby>労災保険<rt>ろうさいほけん</rt></ruby>の<ruby>保険料<rt>ほけんりょう</rt></ruby>について<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。',
+   qv:'Điều nào đúng về phí bảo hiểm tai nạn lao động?',
+   c:1,opts:[
+     '<ruby>労働者<rt>ろうどうしゃ</rt></ruby>が<ruby>全額負担<rt>ぜんがくふたん</rt></ruby>する',
+     '<ruby>会社<rt>かいしゃ</rt></ruby>（<ruby>事業者<rt>じぎょうしゃ</rt></ruby>）が<ruby>全額負担<rt>ぜんがくふたん</rt></ruby>する',
+     '<ruby>労働者<rt>ろうどうしゃ</rt></ruby>と<ruby>会社<rt>かいしゃ</rt></ruby>で<ruby>半額<rt>はんがく</rt></ruby>ずつ<ruby>負担<rt>ふたん</rt></ruby>する',
+     '<ruby>国<rt>くに</rt></ruby>が<ruby>全額負担<rt>ぜんがくふたん</rt></ruby>する'],
+   exvn:'Phí bảo hiểm tai nạn lao động do <b>công ty trả TOÀN BỘ</b>. Người lao động không phải trả một đồng nào — điểm hay ra thi.',
+   exjp:'<ruby>労災保険<rt>ろうさいほけん</rt></ruby>の<ruby>保険料<rt>ほけんりょう</rt></ruby>は<b><ruby>全額<rt>ぜんがく</rt></ruby><ruby>会社<rt>かいしゃ</rt></ruby>が<ruby>負担<rt>ふたん</rt></ruby></b>します。<ruby>労働者<rt>ろうどうしゃ</rt></ruby>の<ruby>負担<rt>ふたん</rt></ruby>はゼロです。'},
+
+  {q:'「<ruby>労災<rt>ろうさい</rt></ruby>かくし」とはどのような<ruby>行為<rt>こうい</rt></ruby>ですか。',
+   qv:'「Che giấu tai nạn lao động」là hành vi như thế nào?',
+   c:0,opts:[
+     '<ruby>労働者死傷病報告<rt>ろうどうしゃししょうびょうほうこく</rt></ruby>を<ruby>提出<rt>ていしゅつ</rt></ruby>しないこと（<ruby>犯罪<rt>はんざい</rt></ruby>）',
+     '<ruby>労働者<rt>ろうどうしゃ</rt></ruby>に<ruby>安全教育<rt>あんぜんきょういく</rt></ruby>をしないこと',
+     '<ruby>工事現場<rt>こうじげんば</rt></ruby>の<ruby>安全設備<rt>あんぜんせつび</rt></ruby>を<ruby>設置<rt>せっち</rt></ruby>しないこと',
+     '<ruby>労働者<rt>ろうどうしゃ</rt></ruby>に<ruby>残業<rt>ざんぎょう</rt></ruby>させすぎること'],
+   exvn:'「労災かくし」là hành vi không nộp Báo cáo thương vong người lao động. Đây là <b>TỘI PHẠM</b> — tuyệt đối không được phối hợp.',
+   exjp:'<b><ruby>労災<rt>ろうさい</rt></ruby>かくし</b>とは<ruby>労働者死傷病報告<rt>ろうどうしゃししょうびょうほうこく</rt></ruby>を<ruby>提出<rt>ていしゅつ</rt></ruby>しないことで<b><ruby>犯罪<rt>はんざい</rt></ruby></b>です。<ruby>絶対<rt>ぜったい</rt></ruby>に<ruby>協力<rt>きょうりょく</rt></ruby>してはいけません。'},
+
+  {q:'アスベストを<ruby>含<rt>ふく</rt></ruby>む<ruby>建物<rt>たてもの</rt></ruby>を<ruby>解体<rt>かいたい</rt></ruby>する<ruby>場合<rt>ばあい</rt></ruby>、<ruby>何日前<rt>なんにちまえ</rt></ruby>までに<ruby>届<rt>とど</rt></ruby>け<ruby>出<rt>で</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>ですか。',
+   qv:'Khi phá dỡ công trình có amiăng, phải thông báo trước bao nhiêu ngày?',
+   c:2,opts:[
+     '7<ruby>日前<rt>にちまえ</rt></ruby>',
+     '30<ruby>日前<rt>にちまえ</rt></ruby>',
+     '14<ruby>日前<rt>にちまえ</rt></ruby>',
+     '3<ruby>日前<rt>にちまえ</rt></ruby>'],
+   exvn:'Theo Luật phòng chống ô nhiễm không khí, phải thông báo cho Tỉnh trưởng trước <b>14 ngày</b> tính từ ngày bắt đầu thi công.',
+   exjp:'<ruby>大気汚染防止法<rt>たいきおせんぼうしほう</rt></ruby>により、アスベスト<ruby>解体<rt>かいたい</rt></ruby>は<ruby>作業開始<rt>さぎょうかいし</rt></ruby>の<b>14<ruby>日前<rt>にちまえ</rt></ruby></b>までに<ruby>都道府県知事<rt>とどうふけんちじ</rt></ruby>に<ruby>届出<rt>とどけで</rt></ruby>が<ruby>義務<rt>ぎむ</rt></ruby>です。'},
+
+  {q:'<ruby>時間外労働<rt>じかんがいろうどう</rt></ruby>の<ruby>上限<rt>じょうげん</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。',
+   qv:'Giới hạn làm thêm giờ đúng là gì?',
+   c:3,opts:[
+     '<ruby>月<rt>つき</rt></ruby>30<ruby>時間<rt>じかん</rt></ruby>・<ruby>年<rt>ねん</rt></ruby>240<ruby>時間<rt>じかん</rt></ruby>',
+     '<ruby>月<rt>つき</rt></ruby>60<ruby>時間<rt>じかん</rt></ruby>・<ruby>年<rt>ねん</rt></ruby>720<ruby>時間<rt>じかん</rt></ruby>',
+     '<ruby>月<rt>つき</rt></ruby>50<ruby>時間<rt>じかん</rt></ruby>・<ruby>年<rt>ねん</rt></ruby>600<ruby>時間<rt>じかん</rt></ruby>',
+     '<ruby>月<rt>つき</rt></ruby>45<ruby>時間<rt>じかん</rt></ruby>・<ruby>年<rt>ねん</rt></ruby>360<ruby>時間<rt>じかん</rt></ruby>'],
+   exvn:'Giới hạn làm thêm giờ (nguyên tắc): <b>45 giờ/tháng và 360 giờ/năm</b>. Vượt quá cần điều khoản đặc biệt trong 36協定.',
+   exjp:'<ruby>時間外労働<rt>じかんがいろうどう</rt></ruby>の<ruby>上限<rt>じょうげん</rt></ruby>は<b><ruby>月<rt>つき</rt></ruby>45<ruby>時間<rt>じかん</rt></ruby>・<ruby>年<rt>ねん</rt></ruby>360<ruby>時間<rt>じかん</rt></ruby></b>（<ruby>原則<rt>げんそく</rt></ruby>）。これを<ruby>超<rt>こ</rt></ruby>えるには<ruby>特別条項<rt>とくべつじょうこう</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。'},
+
+  {q:'ドローン（<ruby>無人航空機<rt>むじんこうくうき</rt></ruby>）の<ruby>登録<rt>とうろく</rt></ruby>が<ruby>義務<rt>ぎむ</rt></ruby>付けられる<ruby>重量<rt>じゅうりょう</rt></ruby>はどれですか。',
+   qv:'Mức trọng lượng drone bắt buộc phải đăng ký là gì?',
+   c:0,opts:[
+     '100g<ruby>以上<rt>いじょう</rt></ruby>',
+     '200g<ruby>以上<rt>いじょう</rt></ruby>',
+     '500g<ruby>以上<rt>いじょう</rt></ruby>',
+     '1kg<ruby>以上<rt>いじょう</rt></ruby>'],
+   exvn:'Theo Luật hàng không, drone <b>từ 100g trở lên</b> bắt buộc đăng ký. Cấm: bay khi say rượu, bay ban đêm, bay ngoài tầm mắt.',
+   exjp:'<ruby>航空法<rt>こうくうほう</rt></ruby>により、<b>100g<ruby>以上<rt>いじょう</rt></ruby></b>のドローンは<ruby>機体登録<rt>きたいとうろく</rt></ruby>が<ruby>義務<rt>ぎむ</rt></ruby>です。<ruby>飲酒<rt>いんしゅ</rt></ruby>・<ruby>夜間<rt>やかん</rt></ruby>・<ruby>目視外飛行<rt>もくしがいひこう</rt></ruby>は<ruby>禁止<rt>きんし</rt></ruby>です。'},
+
+  {q:'<ruby>残業<rt>ざんぎょう</rt></ruby>（<ruby>時間外労働<rt>じかんがいろうどう</rt></ruby>）をした<ruby>場合<rt>ばあい</rt></ruby>の<ruby>割増賃金<rt>わりましちんぎん</rt></ruby>の<ruby>最低割合<rt>さいていわりあい</rt></ruby>はどれですか。',
+   qv:'Tỷ lệ lương tăng thêm tối thiểu khi làm thêm giờ là bao nhiêu?',
+   c:1,opts:[
+     '10%<ruby>以上<rt>いじょう</rt></ruby>',
+     '25%<ruby>以上<rt>いじょう</rt></ruby>',
+     '35%<ruby>以上<rt>いじょう</rt></ruby>',
+     '50%<ruby>以上<rt>いじょう</rt></ruby>'],
+   exvn:'Tăng ca → lương tăng thêm <b>25% trở lên</b>. Ngày nghỉ → +35%. Ban đêm (22h~5h) → +25% thêm (ban đêm OT = +50% tổng).',
+   exjp:'<ruby>残業<rt>ざんぎょう</rt></ruby>は<b>25%<ruby>以上<rt>いじょう</rt></ruby></b>、<ruby>休日出勤<rt>きゅうじつしゅっきん</rt></ruby>は<b>35%<ruby>以上<rt>いじょう</rt></ruby></b>、<ruby>深夜<rt>しんや</rt></ruby>（22<ruby>時<rt>じ</rt></ruby>〜5<ruby>時<rt>じ</rt></ruby>）は<b>+25%</b>の<ruby>割増<rt>わりまし</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>です。'},
+
+  {q:'「パワー・ハラスメント（パワハラ）」の<ruby>定義<rt>ていぎ</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。',
+   qv:'Định nghĩa đúng của「パワハラ」là gì?',
+   c:2,opts:[
+     '<ruby>上司<rt>じょうし</rt></ruby>が<ruby>部下<rt>ぶか</rt></ruby>を<ruby>叱責<rt>しっせき</rt></ruby>すること<ruby>全般<rt>ぜんぱん</rt></ruby>',
+     '<ruby>残業<rt>ざんぎょう</rt></ruby>を<ruby>命令<rt>めいれい</rt></ruby>すること',
+     '<ruby>職場内<rt>しょくばない</rt></ruby>の<ruby>優位性<rt>ゆういせい</rt></ruby>を<ruby>利用<rt>りよう</rt></ruby>して<ruby>精神<rt>せいしん</rt></ruby>・<ruby>身体<rt>しんたい</rt></ruby>に<ruby>苦痛<rt>くつう</rt></ruby>を<ruby>与<rt>あた</rt></ruby>えること',
+     '<ruby>部下<rt>ぶか</rt></ruby>の<ruby>給与<rt>きゅうよ</rt></ruby>を<ruby>下<rt>さ</rt></ruby>げること'],
+   exvn:'パワハラ là <b>lợi dụng ưu thế công việc</b> để gây khổ đau tinh thần hoặc thể chất. Khiển trách đúng mức không phải パワハラ.',
+   exjp:'パワハラとは<b><ruby>職場<rt>しょくば</rt></ruby>の<ruby>優位性<rt>ゆういせい</rt></ruby>を<ruby>利用<rt>りよう</rt></ruby>して<ruby>精神的<rt>せいしんてき</rt></ruby>・<ruby>身体的<rt>しんたいてき</rt></ruby>に<ruby>苦痛<rt>くつう</rt></ruby>を<ruby>与<rt>あた</rt></ruby>える</b>ことです。<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>指導<rt>しどう</rt></ruby>はパワハラではありません。'},
+
+  {q:'<ruby>建設<rt>けんせつ</rt></ruby>リサイクル法の<ruby>目的<rt>もくてき</rt></ruby>として<ruby>正<rt>ただ</rt></ruby>しいものはどれですか。',
+   qv:'Mục đích của Luật tái chế xây dựng là gì?',
+   c:3,opts:[
+     '<ruby>建設現場<rt>けんせつげんば</rt></ruby>での<ruby>事故<rt>じこ</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らすこと',
+     '<ruby>外国人労働者<rt>がいこくじんろうどうしゃ</rt></ruby>を<ruby>保護<rt>ほご</rt></ruby>すること',
+     '<ruby>騒音<rt>そうおん</rt></ruby>や<ruby>振動<rt>しんどう</rt></ruby>を<ruby>規制<rt>きせい</rt></ruby>すること',
+     '<ruby>廃材<rt>はいざい</rt></ruby>の<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>処理<rt>しょり</rt></ruby>や<ruby>再資源化<rt>さいしげんか</rt></ruby>を<ruby>促進<rt>そくしん</rt></ruby>すること'],
+   exvn:'Luật tái chế xây dựng nhằm <b>thúc đẩy xử lý thích hợp và tái chế vật liệu phế thải</b>. Rác thải tại công trường phải được phân loại theo quy định.',
+   exjp:'<ruby>建設<rt>けんせつ</rt></ruby>リサイクル法は<b><ruby>廃材<rt>はいざい</rt></ruby>の<ruby>適切<rt>てきせつ</rt></ruby>な<ruby>処理<rt>しょり</rt></ruby>と<ruby>再資源化<rt>さいしげんか</rt></ruby>を<ruby>促進<rt>そくしん</rt></ruby>する</b>ための<ruby>法律<rt>ほうりつ</rt></ruby>です。<ruby>廃棄物<rt>はいきぶつ</rt></ruby>は<ruby>分別<rt>ぶんべつ</rt></ruby>・<ruby>保管<rt>ほかん</rt></ruby>する<ruby>義務<rt>ぎむ</rt></ruby>があります。'},
+];
+
+// ══════ STATE ══════
+let fc=[...V],ci=0,isFlip=false,mast=new Set(),weak=new Set();
+let wlF='all',qqq=[],qi=0,qcor=0,qAns=false;
+let mSJP=null,mSVN=null,mDone=0,mData=[];
+
+// ══════ SIDEBAR ══════
+function buildSB(){
+  const sb=document.getElementById('sidebar');sb.innerHTML='';
+  fc.forEach((c,i)=>{
+    const b=document.createElement('div');
+    b.className='sb-btn'+(i===ci?' active':'')+(mast.has(c.id)?' done':'');
+    b.textContent=i+1;b.onclick=()=>{ci=i;render();updSB();};sb.appendChild(b);
+  });
+}
+function updSB(){
+  document.querySelectorAll('.sb-btn').forEach((b,i)=>{
+    b.className='sb-btn'+(i===ci?' active':'')+(mast.has(fc[i]?.id)?' done':'');
+  });
+}
+
+// ══════ MODE SWITCH ══════
+function switchMode(m){
+  document.querySelectorAll('.mt').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.content').forEach(c=>c.classList.remove('active'));
+  const ms=['fc','wl','num','quiz','match'];
+  document.querySelectorAll('.mt')[ms.indexOf(m)].classList.add('active');
+  document.getElementById('mode-'+m).classList.add('active');
+  if(m==='wl')renderWL();
+  if(m==='num')renderNums();
+  if(m==='quiz')startQuiz();
+  if(m==='match')newRound();
+}
+
+// ══════ FLASHCARD ══════
+function setF(f,el){
+  document.querySelectorAll('#mode-fc .fc-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  if(f==='all')fc=[...V];
+  else if(f==='weak')fc=V.filter(v=>weak.has(v.id));
+  else fc=V.filter(v=>v.cat===f);
+  if(!fc.length)fc=[...V];
+  ci=0;isFlip=false;render();buildSB();
+}
+function render(){
+  const c=fc[ci];if(!c)return;
+  document.getElementById('fcCard').classList.remove('flipped');
+  isFlip=false;document.getElementById('fcKnow').style.display='none';
+  document.getElementById('fcTag').textContent=c.badge;
+  // Wrap trực tiếp html vào fc-word — CSS sẽ apply font-size đồng đều
+  document.getElementById('fcWord').innerHTML=`<span style="font-size:38px;font-weight:900;color:#fff;font-family:'Noto Serif JP',serif;line-height:2.2;text-align:center;display:block;">${c.html}</span>`;
+
+  // Build back
+  const hasNum = c.kw.startsWith('⭐');
+  document.getElementById('fcBack').innerHTML=`
+    <div class="fc-bjp"><span style="font-size:22px;font-weight:700;color:var(--gm);font-family:'Noto Serif JP',serif;display:block;text-align:center;line-height:2.2;">${c.html}</span></div>
+    <div class="fc-brd">${c.rd}</div>
+    <div class="fc-bvn">${c.vn}</div>
+    ${hasNum
+      ?`<div class="fc-num-box"><span>${c.kw2}</span><div style="font-size:11px;font-weight:400;color:#7a4f00;margin-top:4px;">${c.kw.replace('⭐ ','')}</div></div>`
+      :`<div class="fc-bkw"><strong>💡 キーワード / Từ khóa</strong>${c.kw}<br><span style="color:#27ae60;font-weight:600;">▶ ${c.kw2}</span></div>`
+    }
+    <div class="fc-bex"><em>例：</em> ${c.ex}</div>
+  `;
+  document.getElementById('fcCt').textContent=`${ci+1} / ${fc.length}`;
+  document.getElementById('fcPF').style.width=((ci+1)/fc.length*100)+'%';
+  document.getElementById('mCnt').textContent=mast.size;
+  document.getElementById('rCnt').textContent=V.length-mast.size;
+  updSB();
+}
+function flipCard(){
+  isFlip=!isFlip;
+  document.getElementById('fcCard').classList.toggle('flipped',isFlip);
+  if(isFlip)setTimeout(()=>{document.getElementById('fcKnow').style.display='flex';},300);
+  else document.getElementById('fcKnow').style.display='none';
+}
+function nextC(){ci=ci<fc.length-1?ci+1:0;isFlip=false;render();}
+function prevC(){ci=ci>0?ci-1:fc.length-1;isFlip=false;render();}
+function shuffle(){for(let i=fc.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fc[i],fc[j]]=[fc[j],fc[i]];}ci=0;render();buildSB();}
+function mark(k){
+  const c=fc[ci];
+  if(k){mast.add(c.id);weak.delete(c.id);}
+  else{weak.add(c.id);mast.delete(c.id);}
+  document.getElementById('mCnt').textContent=mast.size;
+  document.getElementById('rCnt').textContent=V.length-mast.size;
+  nextC();
+}
+
+// ══════ WORD LIST ══════
+function setWL(f,el){
+  wlF=f;
+  document.querySelectorAll('#mode-wl .fc-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');renderWL();
+}
+function renderWL(){
+  const data=wlF==='all'?V:V.filter(v=>v.cat===wlF);
+  document.getElementById('wordGrid').innerHTML=data.map(v=>`
+    <div class="wc ${v.cat}" onclick="this.style.outline='3px solid var(--gb)'">
+      <div class="wc-top"><div class="wc-jp">${v.html}</div><div class="wc-badge ${v.bc}">${v.badge}</div></div>
+      <div class="wc-vn">${v.vn}</div>
+      ${v.kw.startsWith('⭐')?`<div class="wc-num">${v.kw2}</div>`:`<div class="wc-kw">${v.kw2}</div>`}
+    </div>
+  `).join('');
+}
+
+// ══════ NUMBERS PANEL ══════
+function renderNums(){
+  document.getElementById('numGrid').innerHTML=NUMS.map(n=>`
+    <div class="num-card">
+      <span class="nc-num">${n.num}</span>
+      <div class="nc-title"><ruby>${n.title}<rt>${n.rv}</rt></ruby></div>
+      <div class="nc-vn">${n.vn}</div>
+      <div class="nc-note">⚠️ ${n.note}</div>
+    </div>
+  `).join('');
+}
+
+// ══════ QUIZ ══════
+function startQuiz(){
+  document.getElementById('rs').classList.remove('show');
+  document.getElementById('quizMain').style.display='block';
+  qqq=[...QS].sort(()=>Math.random()-.5);
+  qi=0;qcor=0;
+  document.getElementById('qScore').textContent='0';
+  document.getElementById('qTot').textContent='0';
+  renderQ();
+}
+function renderQ(){
+  if(qi>=qqq.length){showRes();return;}
+  const q=qqq[qi];qAns=false;
+  document.getElementById('qInfo').textContent=`問題 ${qi+1} / ${qqq.length}`;
+  document.getElementById('qNum').textContent=`問題 ${qi+1}`;
+  document.getElementById('qText').innerHTML=q.q;
+  document.getElementById('qSub').innerHTML=`<span class="hl">Q.</span> ${q.qv}`;
+  document.getElementById('qFb').className='q-fb';document.getElementById('qFb').innerHTML='';
+  document.getElementById('qActs').style.display='none';
+  const idxs=q.opts.map((_,i)=>i).sort(()=>Math.random()-.5);
+  const newC=idxs.indexOf(q.c);
+  const lets=['①','②','③','④'];
+  // encode both exvn and exjp together as JSON
+  const exData=encodeURIComponent(JSON.stringify({vn:q.exvn,jp:q.exjp}));
+  document.getElementById('qOpts').innerHTML=idxs.map((oi,ni)=>`
+    <div class="q-opt" onclick="selOpt(this,${ni},${newC},'${exData}')">
+      <div class="on">${lets[ni]}</div><div>${q.opts[oi]}</div>
+    </div>`).join('');
+}
+function selOpt(el,ch,cor,exData){
+  if(qAns)return;qAns=true;
+  document.querySelectorAll('.q-opt').forEach(o=>o.classList.add('disabled'));
+  const ok=ch===cor;
+  document.querySelectorAll('.q-opt')[cor].classList.add('correct');
+  if(!ok)el.classList.add('wrong');
+  if(ok)qcor++;
+  document.getElementById('qScore').textContent=qcor;
+  document.getElementById('qTot').textContent=qi+1;
+  const ex=JSON.parse(decodeURIComponent(exData));
+  const fb=document.getElementById('qFb');
+  const badge=ok
+    ?'<b style="font-size:14px;">✅ 正解！Đúng rồi!</b>'
+    :'<b style="font-size:14px;">❌ 不正解。Sai rồi!</b>';
+  fb.innerHTML=`
+    ${badge}
+    <div class="ex-vn" style="margin-top:8px;">🇻🇳 ${ex.vn}</div>
+    <div class="ex-jp-block">
+      <span class="ex-jp-label">🇯🇵 日本語で確認</span>
+      ${ex.jp}
+    </div>
+  `;
+  fb.className='q-fb show '+(ok?'cfb':'wfb');
+  document.getElementById('qActs').style.display='flex';
+}
+function nextQ(){qi++;renderQ();}
+function showRes(){
+  document.getElementById('quizMain').style.display='none';
+  document.getElementById('rs').classList.add('show');
+  const p=Math.round(qcor/qqq.length*100);
+  document.getElementById('rPct').textContent=p+'%';
+  document.getElementById('rC').textContent=qcor;
+  document.getElementById('rW').textContent=qqq.length-qcor;
+  document.getElementById('rT').textContent=qqq.length;
+  let t='',s='';
+  if(p>=90){t='🏆 パーフェクトに近い！';s='Gần hoàn hảo! Xuất sắc!';}
+  else if(p>=70){t='👍 よくできました！';s='Làm tốt lắm! Ôn thêm một chút nữa nhé!';}
+  else if(p>=50){t='📚 もう少し復習しよう';s='Cần ôn tập thêm. Hãy thử lại！';}
+  else{t='💪 数字をもう一度確認しよう！';s='Xem lại phần 重要数字 rồi thử lại nhé！';}
+  document.getElementById('rTitle').textContent=t;
+  document.getElementById('rSub').textContent=s;
+}
+
+// ══════ MATCHING ══════
+function newRound(){
+  mSJP=null;mSVN=null;mDone=0;
+  const pool=[...V].sort(()=>Math.random()-.5).slice(0,8);
+  mData=pool.map(v=>({id:v.id,jp:v.html,vn:v.vn,matched:false}));
+  const vnS=[...mData].sort(()=>Math.random()-.5);
+  document.getElementById('mJP').innerHTML=mData.map(d=>`<div class="mi" id="mj-${d.id}" onclick="selM('jp',${d.id})">${d.jp}</div>`).join('');
+  document.getElementById('mVN').innerHTML=vnS.map(d=>`<div class="mi" id="mv-${d.id}" onclick="selM('vn',${d.id})">${d.vn}</div>`).join('');
+  document.getElementById('mScore').textContent='0';
+  document.getElementById('mTot').textContent='8';
+}
+function resetM(){newRound();}
+function selM(side,id){
+  const el=document.getElementById((side==='jp'?'mj-':'mv-')+id);
+  if(el.classList.contains('mok')||el.classList.contains('mwrong'))return;
+  if(side==='jp'){if(mSJP)document.getElementById('mj-'+mSJP)?.classList.remove('selected');mSJP=id;}
+  else{if(mSVN)document.getElementById('mv-'+mSVN)?.classList.remove('selected');mSVN=id;}
+  el.classList.add('selected');
+  if(mSJP&&mSVN){
+    const jE=document.getElementById('mj-'+mSJP),vE=document.getElementById('mv-'+mSVN);
+    if(mSJP===mSVN){
+      jE.classList.remove('selected');jE.classList.add('mok');
+      vE.classList.remove('selected');vE.classList.add('mok');
+      mDone++;document.getElementById('mScore').textContent=mDone;
+    }else{
+      jE.classList.remove('selected');jE.classList.add('mwrong');
+      vE.classList.remove('selected');vE.classList.add('mwrong');
+      setTimeout(()=>{jE.classList.remove('mwrong');vE.classList.remove('mwrong');},700);
+    }
+    mSJP=null;mSVN=null;
+  }
+}
+
+// ══════ INIT ══════
+fc=[...V];render();buildSB();renderWL();renderNums();
+</script>
+</body>
+</html>
